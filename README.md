@@ -43,6 +43,8 @@ Install the [latest Builder CLI](https://builder.appservice.azure.com/docs/quick
 
 From the clone, commit any customizations you want to deploy. Don't commit `.env`, credentials, or build outputs. Use the [prepared-manifest CLI flow](https://builder.appservice.azure.com/docs/guides/deploy-zip-source/#deploy-the-zip): extract the manifest from the archive so the separate upload has exactly the same bytes as the root `builder.yaml`. ZIP-only uploads are not ready for use in the shared preview.
 
+Choose an unused app name in the target resource group. Run the commands as one block: deployment only runs if app creation and packaging succeed.
+
 ```sh
 SUBSCRIPTION='<your Azure subscription ID>'
 RG='<existing dev/test resource group>'
@@ -51,9 +53,9 @@ REGION='westus2'
 ZIP='../fieldnotes-source.zip'
 MANIFEST='../fieldnotes-source.builder.yaml'
 
-builder login
+builder login &&
 builder app create --name "$APP" --subscription "$SUBSCRIPTION" \
-  --resource-group "$RG" --location "$REGION" --json
+  --resource-group "$RG" --location "$REGION" --json &&
 git archive --format=zip --output="$ZIP" HEAD &&
 unzip -p "$ZIP" builder.yaml > "$MANIFEST" &&
 builder app deploy --name "$APP" --subscription "$SUBSCRIPTION" \
@@ -69,4 +71,4 @@ builder app deploy --name "$APP" --subscription "$SUBSCRIPTION" \
   --resource-group "$RG" --active-source
 ```
 
-This rebuilds the active ZIP with the new setting. If Builder reports `AppVersionSourceUploadRequired`, repeat the prepared-manifest deployment above. Once the new deployment succeeds, open `/`, `/health`, and `/rss.xml` on the deployed app. The feed should link to posts on your deployed host.
+This rebuilds the active ZIP with the new setting. If Builder reports `AppVersionSourceUploadRequired`, confirm the app name and resource group, then rerun only the `builder app deploy` command above that includes both `--source-archive` and `--manifest`. Once the new deployment succeeds, open `/`, `/health`, and `/rss.xml` on the deployed app. The feed should link to posts on your deployed host.
