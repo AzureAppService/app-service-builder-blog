@@ -6,11 +6,23 @@ A compact, public journal with Markdown posts, tag archives and RSS. This standa
 
 ## Run locally
 
-Use Node.js 24 and npm.
+Use Git, Node.js 24, and npm. Clone the starter and install its locked dependencies:
 
 ```sh
+git clone https://github.com/AzureAppService/app-service-builder-blog.git
+cd app-service-builder-blog
 npm ci
+```
+
+Start the development server and open `http://127.0.0.1:4321/`:
+
+```sh
 npm run dev
+```
+
+Stop the server with Ctrl+C, then build and test:
+
+```sh
 npm run lint
 npm run build
 npm test
@@ -27,4 +39,7 @@ npm test
 
 ## Deploy on App Service Builder
 
-Use the [Builder ZIP or local source flow](https://builder.appservice.azure.com/docs/guides/deploy-zip-source/), or connect your new repository. Keep `builder.yaml` at the source root, and exclude `node_modules`, `dist`, `.astro` and `.env` from ZIP uploads. Builder installs dependencies, builds for Node.js 24 and checks `/health` on port 8080. Set Builder [visitor authentication](https://builder.appservice.azure.com/docs/guides/authentication/) to **Disabled** for this public blog. Once Builder reports the public URL, save it as `SITE_URL` and deploy again to publish a feed with public links.
+1. Sign in to the [Builder portal](https://builder.appservice.azure.com/) with an Azure account allowed to create and deploy Builder apps. Use a dev/test subscription, a resource group, and a [supported region](https://builder.appservice.azure.com/docs/resources/regions/) with Node.js 24 available.
+2. From the repository root, run `git archive --format=zip --output=../fieldnotes-source.zip HEAD`. This packages the committed files with `builder.yaml` at the ZIP root; commit any customizations you want included first. Don't commit `.env`, credentials, or build outputs.
+3. Create an app without a GitHub connection and use **Versions → Upload ZIP and deploy** with `fieldnotes-source.zip`. See the [ZIP deployment walkthrough](https://builder.appservice.azure.com/docs/guides/deploy-zip-source/). Builder installs dependencies, builds for Node.js 24, and checks `/health` on port 8080. For a public blog, set Builder [visitor authentication](https://builder.appservice.azure.com/docs/guides/authentication/) to **Disabled** if your tenant allows public access.
+4. Wait for the deployment to succeed. Copy the app's public HTTPS origin from **Overview**, save it as `SITE_URL` in **Variables**, then upload and deploy the same ZIP again from **Versions**. Open `/`, `/health`, and `/rss.xml` on the deployed app. The feed should link to posts on your deployed host.
