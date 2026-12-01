@@ -39,7 +39,34 @@ npm test
 
 ## Deploy on App Service Builder
 
-1. Sign in to the [Builder portal](https://builder.appservice.azure.com/) with an Azure account allowed to create and deploy Builder apps. Use a dev/test subscription, a resource group, and a [supported region](https://builder.appservice.azure.com/docs/resources/regions/) with Node.js 24 available.
-2. From the repository root, run `git archive --format=zip --output=../fieldnotes-source.zip HEAD`. This packages the committed files with `builder.yaml` at the ZIP root; commit any customizations you want included first. Don't commit `.env`, credentials, or build outputs.
-3. Create an app without a GitHub connection and use **Versions → Upload ZIP and deploy** with `fieldnotes-source.zip`. See the [ZIP deployment walkthrough](https://builder.appservice.azure.com/docs/guides/deploy-zip-source/). Builder installs dependencies, builds for Node.js 24, and checks `/health` on port 8080. For a public blog, set Builder [visitor authentication](https://builder.appservice.azure.com/docs/guides/authentication/) to **Disabled** if your tenant allows public access.
-4. Wait for the deployment to succeed. Copy the app's public HTTPS origin from **Overview**, save it as `SITE_URL` in **Variables**, then upload and deploy the same ZIP again from **Versions**. Open `/`, `/health`, and `/rss.xml` on the deployed app. The feed should link to posts on your deployed host.
+Install the [latest Builder CLI](https://builder.appservice.azure.com/docs/quickstarts/builder-cli/#install-the-cli). Use Bash and `unzip` for the commands below. You need a dev/test Azure subscription, an existing resource group, and permission to create and deploy a Builder app in a [supported region](https://builder.appservice.azure.com/docs/resources/regions/) with Node.js 24.
+
+From the clone, commit any customizations you want to deploy. Don't commit `.env`, credentials, or build outputs. Use the [prepared-manifest CLI flow](https://builder.appservice.azure.com/docs/guides/deploy-zip-source/#deploy-the-zip): extract the manifest from the archive so the separate upload has exactly the same bytes as the root `builder.yaml`. ZIP-only uploads are not ready for use in the shared preview.
+
+```sh
+SUBSCRIPTION='<your Azure subscription ID>'
+RG='<existing dev/test resource group>'
+APP='<your Builder app name>'
+REGION='westus2'
+ZIP='../fieldnotes-source.zip'
+MANIFEST='../fieldnotes-source.builder.yaml'
+
+builder login
+builder app create --name "$APP" --subscription "$SUBSCRIPTION" \
+  --resource-group "$RG" --location "$REGION" --json
+git archive --format=zip --output="$ZIP" HEAD &&
+unzip -p "$ZIP" builder.yaml > "$MANIFEST" &&
+builder app deploy --name "$APP" --subscription "$SUBSCRIPTION" \
+  --resource-group "$RG" --source-archive "$ZIP" --manifest "$MANIFEST" --json
+```
+
+Wait for `Succeeded`. Builder installs dependencies, builds for Node.js 24, and checks `/health` on port 8080. Open the app in the [Builder portal](https://builder.appservice.azure.com/) with the same Azure account. For a public blog, set [visitor authentication](https://builder.appservice.azure.com/docs/guides/authentication/) to **Disabled** if your tenant allows public access.
+
+Copy the app's public HTTPS origin from **Overview**, save it as `SITE_URL` in **Variables**, and [deploy the saved configuration](https://builder.appservice.azure.com/docs/guides/deploy-zip-source/#deploy-configuration-changes) with **Save and deploy** or this command:
+
+```sh
+builder app deploy --name "$APP" --subscription "$SUBSCRIPTION" \
+  --resource-group "$RG" --active-source
+```
+
+This rebuilds the active ZIP with the new setting. If Builder reports `AppVersionSourceUploadRequired`, repeat the prepared-manifest deployment above. Once the new deployment succeeds, open `/`, `/health`, and `/rss.xml` on the deployed app. The feed should link to posts on your deployed host.
