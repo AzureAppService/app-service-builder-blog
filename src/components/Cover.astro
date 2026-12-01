@@ -1,0 +1,5 @@
+---
+interface Props { cover: { file: string; alt: string }; eager?: boolean }
+const { cover, eager = false } = Astro.props;
+---
+<img class="cover" src={`/images/${cover.file}`} alt={cover.alt} loading={eager ? 'eager' : 'lazy'} width="960" height="640" />
