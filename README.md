@@ -2,8 +2,6 @@
 
 A compact, public journal with Markdown posts, tag archives and RSS. This standalone edition has no service dependencies: the posts and covers live in the source.
 
-[Open the hosted demo](https://fieldnotes-blog-58cc037e.app.westus2.builderapps.dev)
-
 ## Run locally
 
 Use Git, Node.js 24, and npm. Clone the starter and install its locked dependencies:
